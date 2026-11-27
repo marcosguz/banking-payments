@@ -1,0 +1,10 @@
+@use '../abstracts' as *;
+
+.bp-card {
+  @include card-surface;
+
+  &__title {
+    margin: 0 0 $space-3;
+    font-size: $font-size-lg;
+  }
+}

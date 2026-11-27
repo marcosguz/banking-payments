@@ -1,0 +1,55 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# IDE and editor settings
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+logs/
+.runtime/
+
+# Internal development documentation
+PROJECT_CONTEXT*.md
+BUILD_REPORT*.md
+REVIEW_REPORT*.md
+
+# Local verification and audit output
+verification-logs/
+/backend-source-review.txt
+
+# Accidental Docker build output
+/=
+/\[build
+/\[internal\]
+/\[stage-1
+/exporting
+/extracting
+/naming
+/reading
+/resolve
+/resolving
+/transferring
+/unpacking
+/sha256:*

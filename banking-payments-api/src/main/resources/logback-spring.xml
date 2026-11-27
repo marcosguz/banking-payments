@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Format: [TIMESTAMP] [LEVEL] [APPLICATION] [THREAD] [TRACE_ID] [CLASS] [METHOD] - MESSAGE
+  TRACE_ID comes from MDC (set by RequestLoggingFilter). METHOD uses Logback caller data (%M), which is
+  computed only for events that are actually written.
+-->
+<configuration>
+    <springProperty scope="context" name="APP_NAME" source="spring.application.name" defaultValue="banking-payments-api"/>
+
+    <property name="PLAIN_PATTERN"
+              value="[%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z',UTC}] [%-5level] [${APP_NAME}] [%thread] [%X{traceId:-N/A}] [%logger{40}] [%M] - %msg%n"/>
+    <property name="COLOR_PATTERN"
+              value="[%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z',UTC}] [%highlight(%-5level)] [${APP_NAME}] [%thread] [%cyan(%X{traceId:-N/A})] [%magenta(%logger{40})] [%M] - %msg%n"/>
+
+    <springProfile name="local">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>${COLOR_PATTERN}</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+    </springProfile>
+
+    <springProfile name="!local">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>${PLAIN_PATTERN}</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+    </springProfile>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

@@ -1,0 +1,6 @@
+// Global stylesheet entry point. PrimeNG component styles come from the theme preset (styled mode);
+// these partials only define the corporate tokens, base rules and reusable application classes.
+@use 'base';
+@use 'layout';
+@use 'components';
+@use 'utilities';

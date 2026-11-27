@@ -1,0 +1,41 @@
+@use 'abstracts' as *;
+
+.refund {
+  &__remaining {
+    margin: 0;
+  }
+
+  &__modes {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__summary {
+    display: grid;
+    gap: $space-2;
+    margin: 0;
+
+    dt {
+      color: var(--bp-color-text-muted);
+    }
+
+    dd {
+      margin: $space-1 0 0;
+      font-weight: 600;
+    }
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+  }
+
+  &__close {
+    margin-top: $space-4;
+  }
+}

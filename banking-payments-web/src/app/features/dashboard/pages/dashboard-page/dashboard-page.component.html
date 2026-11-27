@@ -1,0 +1,350 @@
+<section class="bp-page dashboard" aria-labelledby="dashboard-title">
+  <header class="bp-page__header">
+    <div>
+      <h1 id="dashboard-title" class="bp-page__title">Resumen financiero</h1>
+
+      @if (context.selectedCustomer(); as customer) {
+        <p class="bp-page__subtitle">Bienvenido, {{ customer.name }}</p>
+      }
+    </div>
+
+    <div class="dashboard__toolbar">
+      @if (accountStore.accounts().length > 0) {
+        <span id="dashboard-account-label" class="dashboard__sr-only"> Cuenta para el resumen financiero </span>
+
+        <p-select
+          inputId="dashboard-account"
+          ariaLabelledBy="dashboard-account-label"
+          [options]="accountOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="selectedAccountId()"
+          (ngModelChange)="selectAccount($event)"
+          placeholder="Seleccionar cuenta"
+          appendTo="body"
+        />
+
+        <p-button
+          icon="pi pi-refresh"
+          severity="secondary"
+          [outlined]="true"
+          ariaLabel="Actualizar resumen financiero"
+          [disabled]="accountStore.status() === 'loading' || movementStore.status() === 'loading'"
+          (onClick)="refresh()"
+        />
+      }
+    </div>
+  </header>
+
+  @if (accountStore.error(); as error) {
+    <bp-error-state title="No se pudieron actualizar los saldos" [error]="error" (retry)="accountStore.refresh()" />
+  }
+
+  @if (!accountStore.loaded()) {
+    @if (accountStore.status() !== 'error') {
+      <div class="dashboard__skeletons" aria-busy="true" aria-label="Cargando cuentas">
+        <div class="dashboard__metrics">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <p-skeleton height="8rem" />
+          }
+        </div>
+
+        <p-skeleton height="24rem" />
+      </div>
+    }
+  } @else if (accountStore.accounts().length === 0) {
+    <bp-empty-state
+      title="El cliente no tiene cuentas"
+      message="No hay cuentas disponibles, por lo que no es posible realizar pagos ni consultar movimientos."
+      icon="pi pi-wallet"
+    />
+  } @else {
+    @if (selectedAccount(); as account) {
+      <section class="dashboard__metrics" aria-label="Indicadores financieros">
+        <article class="dashboard__metric">
+          <div class="dashboard__metric-header">
+            <span>Saldo total disponible</span>
+
+            <span class="dashboard__metric-icon dashboard__metric-icon--primary">
+              <i class="pi pi-wallet" aria-hidden="true"></i>
+            </span>
+          </div>
+
+          <strong class="dashboard__metric-value" data-testid="total-balance">
+            {{ accountStore.totalBalance() | money }}
+          </strong>
+
+          <span class="dashboard__metric-caption"> Saldo consolidado del cliente </span>
+        </article>
+
+        <article class="dashboard__metric">
+          <div class="dashboard__metric-header">
+            <span>Saldo de la cuenta</span>
+
+            <span class="dashboard__metric-icon dashboard__metric-icon--primary">
+              <i class="pi pi-building-columns" aria-hidden="true"></i>
+            </span>
+          </div>
+
+          <strong class="dashboard__metric-value">
+            {{ account.balance | money }}
+          </strong>
+
+          <span class="dashboard__metric-caption">
+            {{ account.accountNumber | maskedAccount }}
+          </span>
+        </article>
+
+        <article class="dashboard__metric">
+          <div class="dashboard__metric-header">
+            <span>Débitos recientes</span>
+
+            <span class="dashboard__metric-icon dashboard__metric-icon--danger">
+              <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
+            </span>
+          </div>
+
+          @if (balanceSummary(); as summary) {
+            <strong class="dashboard__metric-value bp-text-danger">
+              {{ summary.totalDebited | money }}
+            </strong>
+          } @else {
+            <strong class="dashboard__metric-value">—</strong>
+          }
+
+          <span class="dashboard__metric-caption">
+            @if (balanceSummary(); as summary) {
+              @switch (summary.movementCount) {
+                @case (0) {
+                  Sin movimientos registrados
+                }
+                @case (1) {
+                  Último movimiento
+                }
+                @default {
+                  Últimos {{ summary.movementCount }} movimientos
+                }
+              }
+            } @else {
+              Información no disponible
+            }
+          </span>
+        </article>
+
+        <article class="dashboard__metric">
+          <div class="dashboard__metric-header">
+            <span>Devoluciones recientes</span>
+
+            <span class="dashboard__metric-icon dashboard__metric-icon--success">
+              <i class="pi pi-replay" aria-hidden="true"></i>
+            </span>
+          </div>
+
+          @if (balanceSummary(); as summary) {
+            <strong class="dashboard__metric-value bp-text-success">
+              {{ summary.totalRefunded | money }}
+            </strong>
+          } @else {
+            <strong class="dashboard__metric-value">—</strong>
+          }
+
+          <span class="dashboard__metric-caption">
+            @if (balanceSummary(); as summary) {
+              @switch (summary.movementCount) {
+                @case (0) {
+                  Sin movimientos registrados
+                }
+                @case (1) {
+                  Último movimiento
+                }
+                @default {
+                  Últimos {{ summary.movementCount }} movimientos
+                }
+              }
+            } @else {
+              Información no disponible
+            }
+          </span>
+        </article>
+      </section>
+
+      @if (accountStore.status() === 'loading' || movementStore.status() === 'loading') {
+        <p class="dashboard__status" role="status">Actualizando información financiera...</p>
+      }
+
+      <div class="dashboard__workspace">
+        <div class="dashboard__primary">
+          @if (movementStore.error(); as error) {
+            <bp-error-state
+              title="No se pudieron actualizar los movimientos"
+              [error]="error"
+              (retry)="movementStore.refresh()"
+            />
+          }
+
+          @if (balanceSummary(); as summary) {
+            <bp-balance-chart [summary]="summary" [currency]="account.currency" />
+          } @else if (movementStore.status() !== 'error') {
+            <p-skeleton height="24rem" />
+          }
+
+          <section class="dashboard__card" aria-labelledby="recent-movements-title">
+            <header class="dashboard__card-header">
+              <h2 id="recent-movements-title">Últimos movimientos</h2>
+
+              <a routerLink="/movements" [queryParams]="{ accountId: account.accountId }">
+                Ver todos
+                <i class="pi pi-arrow-right" aria-hidden="true"></i>
+              </a>
+            </header>
+
+            @if (balanceSummary() !== null) {
+              @if (recentMovements().length === 0) {
+                <bp-empty-state
+                  title="Sin movimientos"
+                  message="La cuenta todavía no registra operaciones."
+                  icon="pi pi-list"
+                />
+              } @else {
+                <ul class="dashboard__movements">
+                  @for (movement of recentMovements(); track movement.movementId) {
+                    <li class="dashboard__movement">
+                      <span
+                        class="dashboard__movement-icon"
+                        [class.dashboard__movement-icon--refund]="movement.type === 'REFUND'"
+                      >
+                        <i
+                          [class]="movement.type === 'REFUND' ? 'pi pi-replay' : 'pi pi-arrow-up-right'"
+                          aria-hidden="true"
+                        ></i>
+                      </span>
+
+                      <div class="dashboard__movement-description">
+                        <strong>
+                          {{ movement.type === 'REFUND' ? 'Devolución' : 'Pago' }}
+                        </strong>
+
+                        <span>
+                          {{ movement.movementDate | date: 'dd/MM/yyyy HH:mm' }}
+                        </span>
+                      </div>
+
+                      <div class="dashboard__movement-values">
+                        <strong
+                          [class.bp-text-success]="movement.type === 'REFUND'"
+                          [class.bp-text-danger]="movement.type === 'PAYMENT'"
+                        >
+                          {{ movement.type === 'REFUND' ? '+' : '−' }}
+                          {{ movement.amount | money }}
+                        </strong>
+
+                        <span> Saldo: {{ movement.currentBalance | money }} </span>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+            } @else if (movementStore.status() !== 'error') {
+              <p-skeleton height="10rem" />
+            } @else {
+              <p class="dashboard__status">Información de movimientos no disponible.</p>
+            }
+          </section>
+        </div>
+
+        <aside class="dashboard__secondary" aria-label="Cuentas y acciones">
+          <section class="dashboard__card" aria-labelledby="accounts-title">
+            <header class="dashboard__card-header">
+              <h2 id="accounts-title">Mis cuentas</h2>
+
+              <a routerLink="/accounts">Ver todas</a>
+            </header>
+
+            <ul class="dashboard__accounts">
+              @for (item of accountStore.accounts(); track item.accountId) {
+                <li
+                  class="dashboard__account"
+                  [class.dashboard__account--selected]="item.accountId === selectedAccountId()"
+                  data-testid="account-card"
+                >
+                  <div class="dashboard__account-header">
+                    <span>Cuenta bancaria</span>
+
+                    <i class="pi pi-building-columns" aria-hidden="true"></i>
+                  </div>
+
+                  <p class="dashboard__account-number">
+                    {{ item.accountNumber | maskedAccount }}
+                  </p>
+
+                  <p class="dashboard__account-balance">
+                    {{ item.balance | money }}
+                  </p>
+
+                  <div class="dashboard__account-footer">
+                    <span>{{ context.selectedCustomer()?.name }}</span>
+
+                    <span>{{ item.currency }}</span>
+                  </div>
+
+                  <a class="dashboard__account-link" [routerLink]="['/accounts', item.accountId]">
+                    Ver detalle
+                    <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <section class="dashboard__card" aria-labelledby="quick-actions-title">
+            <header class="dashboard__card-header">
+              <h2 id="quick-actions-title">Acciones rápidas</h2>
+            </header>
+
+            <nav class="dashboard__quick-actions" aria-label="Acciones financieras">
+              <a routerLink="/payments/new" [queryParams]="{ accountId: account.accountId }">
+                <span class="dashboard__action-icon">
+                  <i class="pi pi-send" aria-hidden="true"></i>
+                </span>
+
+                <span>Realizar pago</span>
+
+                <i class="pi pi-chevron-right" aria-hidden="true"></i>
+              </a>
+
+              <a routerLink="/accounts">
+                <span class="dashboard__action-icon">
+                  <i class="pi pi-wallet" aria-hidden="true"></i>
+                </span>
+
+                <span>Mis cuentas</span>
+
+                <i class="pi pi-chevron-right" aria-hidden="true"></i>
+              </a>
+
+              <a routerLink="/payments">
+                <span class="dashboard__action-icon">
+                  <i class="pi pi-list" aria-hidden="true"></i>
+                </span>
+
+                <span>Historial de pagos</span>
+
+                <i class="pi pi-chevron-right" aria-hidden="true"></i>
+              </a>
+
+              <a routerLink="/movements" [queryParams]="{ accountId: account.accountId }">
+                <span class="dashboard__action-icon">
+                  <i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i>
+                </span>
+
+                <span>Ver movimientos</span>
+
+                <i class="pi pi-chevron-right" aria-hidden="true"></i>
+              </a>
+            </nav>
+          </section>
+        </aside>
+      </div>
+    }
+  }
+</section>

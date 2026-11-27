@@ -1,0 +1,274 @@
+<section class="bp-page" aria-labelledby="payment-new-title">
+  <header class="bp-page__header">
+    <div>
+      <h1 id="payment-new-title" class="bp-page__title">Realizar pago</h1>
+      <p class="bp-page__subtitle">Datos, confirmación y resultado</p>
+    </div>
+  </header>
+
+  @if (otherOperationPending()) {
+    <p-message severity="warn">
+      <div class="bp-stack" role="alert">
+        <strong>Operación financiera pendiente</strong>
+        <span>
+          Existe una devolución en curso o con resultado incierto. Resuelva esa operación antes de realizar un nuevo
+          pago.
+        </span>
+        <p-button label="Consultar historial de pagos" icon="pi pi-list" severity="secondary" routerLink="/payments" />
+      </div>
+    </p-message>
+  }
+
+  <ol class="steps" aria-label="Etapas del pago">
+    <li
+      class="steps__item"
+      [class.steps__item--active]="step() === 'form'"
+      [attr.aria-current]="step() === 'form' ? 'step' : null"
+    >
+      1. Datos del pago
+    </li>
+    <li
+      class="steps__item"
+      [class.steps__item--active]="step() === 'confirm'"
+      [attr.aria-current]="step() === 'confirm' ? 'step' : null"
+    >
+      2. Confirmación
+    </li>
+    <li
+      class="steps__item"
+      [class.steps__item--active]="step() === 'result'"
+      [attr.aria-current]="step() === 'result' ? 'step' : null"
+    >
+      3. Resultado
+    </li>
+  </ol>
+
+  @switch (step()) {
+    @case ('form') {
+      @if (accountStore.error(); as error) {
+        <bp-error-state title="No se pudieron cargar las cuentas" [error]="error" (retry)="accountStore.refresh()" />
+      }
+      @if (merchants().error; as error) {
+        <bp-error-state title="No se pudieron cargar los comercios" [error]="error" (retry)="loadMerchants()" />
+      }
+
+      @if (!accountStore.loaded() || merchants().status === 'loading') {
+        @if (accountStore.status() !== 'error' && merchants().status !== 'error') {
+          <p-skeleton height="16rem" aria-label="Cargando datos del pago" />
+        }
+      } @else if (accountStore.accounts().length === 0) {
+        <bp-empty-state
+          title="No hay cuentas disponibles"
+          message="El cliente no tiene cuentas desde las cuales realizar pagos."
+          icon="pi pi-wallet"
+        />
+      } @else {
+        <form class="bp-card bp-form" [formGroup]="form" (ngSubmit)="continueToConfirmation()" novalidate>
+          <div class="bp-form__field">
+            <span id="payment-account-label" class="bp-form__label">Cuenta de origen</span>
+            <p-select
+              inputId="payment-account"
+              ariaLabelledBy="payment-account-label"
+              formControlName="accountId"
+              [options]="accountOptions()"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Seleccione una cuenta"
+              styleClass="bp-full-width"
+              appendTo="body"
+            />
+            @if (selectedAccount(); as account) {
+              <span class="bp-form__hint" data-testid="available-balance">
+                Saldo disponible confirmado: {{ account.balance | money }}
+              </span>
+            }
+            @if (form.controls.accountId.touched && form.controls.accountId.invalid) {
+              <span class="bp-form__error" role="alert">Seleccione la cuenta de origen.</span>
+            }
+          </div>
+
+          <div class="bp-form__field">
+            <span id="payment-merchant-label" class="bp-form__label">Comercio</span>
+            <p-select
+              inputId="payment-merchant"
+              ariaLabelledBy="payment-merchant-label"
+              formControlName="merchantId"
+              [options]="merchantOptions()"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Seleccione un comercio"
+              styleClass="bp-full-width"
+              appendTo="body"
+            />
+            @if (form.controls.merchantId.touched && form.controls.merchantId.invalid) {
+              <span class="bp-form__error" role="alert">Seleccione el comercio.</span>
+            }
+          </div>
+
+          <div class="bp-form__field">
+            <label class="bp-form__label" for="payment-amount">Importe (USD)</label>
+            <input
+              pInputText
+              id="payment-amount"
+              formControlName="amount"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="0.00"
+              aria-describedby="payment-amount-hint"
+              [attr.aria-invalid]="amountError() !== null"
+            />
+            <span id="payment-amount-hint" class="bp-form__hint">
+              Use punto como separador decimal. Máximo dos decimales y 17 dígitos enteros.
+            </span>
+            @if (amountError(); as message) {
+              <span class="bp-form__error" role="alert">{{ message }}</span>
+            }
+            @if (estimatedBalance(); as estimate) {
+              <span class="bp-form__hint" data-testid="estimated-balance">
+                Saldo estimado después del pago: {{ estimate | money }} (estimación, no confirmado)
+              </span>
+            }
+          </div>
+
+          <div class="bp-form__actions">
+            <p-button
+              type="submit"
+              label="Continuar"
+              icon="pi pi-arrow-right"
+              iconPos="right"
+              [disabled]="otherOperationPending()"
+            />
+          </div>
+        </form>
+      }
+    }
+
+    @case ('confirm') {
+      @if (flow.draft() ?? pendingDraft(); as draft) {
+        <article class="bp-card confirmation" aria-labelledby="confirmation-title">
+          <h2 id="confirmation-title" class="bp-card__title">Confirme el pago</h2>
+          <dl class="confirmation__list">
+            <div>
+              <dt>Cliente</dt>
+              <dd>{{ draft.customerName }}</dd>
+            </div>
+            <div>
+              <dt>Cuenta</dt>
+              <dd>{{ draft.accountNumber | maskedAccount }}</dd>
+            </div>
+            <div>
+              <dt>Comercio</dt>
+              <dd>{{ draft.merchantName }}</dd>
+            </div>
+            <div>
+              <dt>Importe</dt>
+              <dd class="confirmation__amount" data-testid="confirm-amount">{{ draft.request.amount | money }}</dd>
+            </div>
+            <div>
+              <dt>Saldo estimado posterior</dt>
+              <dd>{{ draft.estimatedBalance | money }} <small>(estimación)</small></dd>
+            </div>
+          </dl>
+
+          @if (rejectionMessage(); as message) {
+            <p-message severity="error">
+              <div class="bp-stack">
+                <strong>El pago fue rechazado</strong>
+                <span>{{ message }}</span>
+                @if (operation.error()?.traceId; as reference) {
+                  <small>Referencia: {{ reference }}</small>
+                }
+              </div>
+            </p-message>
+          }
+
+          @if (uncertainMessage(); as message) {
+            <p-message severity="warn">
+              <div class="bp-stack" role="alert">
+                <strong>Resultado incierto</strong>
+                <span>{{ message }}</span>
+                @if (operation.error()?.traceId; as reference) {
+                  <small>Referencia: {{ reference }}</small>
+                }
+              </div>
+            </p-message>
+          }
+
+          @if (operation.busy()) {
+            <div class="confirmation__progress" role="status">
+              <p-progress-spinner
+                strokeWidth="6"
+                [style]="{ width: '2rem', height: '2rem' }"
+                ariaLabel="Procesando pago"
+              />
+              <span>Procesando el pago. No cierre ni recargue la página.</span>
+            </div>
+          }
+
+          <div class="bp-form__actions">
+            @switch (operation.status()) {
+              @case ('uncertain') {
+                <p-button label="Reintentar con la misma solicitud" icon="pi pi-refresh" (onClick)="retry()" />
+                <p-button
+                  label="Ver historial de pagos"
+                  icon="pi pi-list"
+                  severity="secondary"
+                  routerLink="/payments"
+                />
+              }
+              @case ('rejected') {
+                <p-button label="Corregir datos" icon="pi pi-pencil" (onClick)="backToForm()" />
+              }
+              @default {
+                <p-button
+                  label="Confirmar pago"
+                  icon="pi pi-check"
+                  [loading]="operation.busy()"
+                  [disabled]="operation.locked() || otherOperationPending()"
+                  (onClick)="confirmPayment()"
+                />
+                <p-button
+                  label="Editar"
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  [disabled]="operation.locked()"
+                  (onClick)="backToForm()"
+                />
+              }
+            }
+          </div>
+        </article>
+      } @else {
+        <bp-empty-state title="No hay datos para confirmar" icon="pi pi-info-circle">
+          <p-button label="Volver a los datos del pago" icon="pi pi-arrow-left" (onClick)="backToForm()" />
+        </bp-empty-state>
+      }
+    }
+
+    @case ('result') {
+      @if (receipt(); as paymentReceipt) {
+        <bp-transaction-receipt [receipt]="paymentReceipt" />
+      }
+      @if (accountStore.status() === 'error') {
+        <p-message severity="warn">
+          <div class="bp-inline">
+            <span>El pago fue confirmado, pero no se pudo actualizar el saldo de la cuenta.</span>
+            <p-button
+              label="Reintentar lectura del saldo"
+              icon="pi pi-refresh"
+              size="small"
+              (onClick)="accountStore.refresh()"
+            />
+          </div>
+        </p-message>
+      } @else if (confirmedAccount(); as account) {
+        <p class="result__balance" data-testid="confirmed-balance">
+          Saldo confirmado de la cuenta {{ account.accountNumber | maskedAccount }}: {{ account.balance | money }}
+        </p>
+      }
+      <div class="bp-form__actions">
+        <p-button label="Realizar otro pago" icon="pi pi-plus" severity="secondary" (onClick)="newPayment()" />
+      </div>
+    }
+  }
+</section>

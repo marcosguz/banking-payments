@@ -1,0 +1,44 @@
+<aside class="sidebar" [class.sidebar--open]="open()" aria-label="Navegación principal">
+  <div class="sidebar__brand">
+    <i class="pi pi-building-columns" aria-hidden="true"></i>
+    <span>{{ applicationName }}</span>
+  </div>
+  <nav>
+    <ul class="sidebar__list">
+      @for (item of items; track item.route) {
+        <li>
+          <a
+            class="sidebar__link"
+            [routerLink]="item.route"
+            routerLinkActive="sidebar__link--active"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+            ariaCurrentWhenActive="page"
+            (click)="navigated.emit()"
+          >
+            <i [class]="item.icon" aria-hidden="true"></i>
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+  <footer class="sidebar__footer">
+    <span class="sidebar__footer-label">Desarrollado por</span>
+
+    <a
+      class="sidebar__developer"
+      [href]="githubProfileUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Perfil de Marcos Guzmán en GitHub (abre en otra pestaña)"
+    >
+      <i class="pi pi-github" aria-hidden="true"></i>
+      <span>&lt;marcos-guzman/&gt;</span>
+      <i class="pi pi-external-link" aria-hidden="true"></i>
+    </a>
+
+    <span class="sidebar__copyright"> © {{ currentYear }} {{ applicationName }} </span>
+
+    <span class="sidebar__copyright"> Todos los derechos reservados. </span>
+  </footer>
+</aside>

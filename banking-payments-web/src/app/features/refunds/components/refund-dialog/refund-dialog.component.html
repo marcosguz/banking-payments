@@ -1,0 +1,173 @@
+<p-dialog
+  header="Registrar devolución"
+  [modal]="true"
+  [(visible)]="visible"
+  [closable]="!ownOperationPending()"
+  [closeOnEscape]="!ownOperationPending()"
+  [draggable]="false"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '576px': '95vw' }"
+  (onHide)="onHide()"
+>
+  @if (otherOperationPending()) {
+    <p-message severity="warn">
+      Existe otra operación financiera en curso o con resultado incierto. Resuélvala antes de registrar una nueva
+      devolución.
+    </p-message>
+  } @else {
+    @switch (view()) {
+      @case ('form') {
+        <form class="bp-form" [formGroup]="form" (ngSubmit)="continueToConfirmation()" novalidate>
+          <p class="refund__remaining">
+            Remanente devolvible:
+            <strong data-testid="refundable-amount">{{ payment().refundableAmount | money }}</strong>
+          </p>
+
+          <fieldset class="refund__modes">
+            <legend class="bp-form__label">Tipo de devolución</legend>
+            <div class="bp-inline">
+              <p-radiobutton inputId="refund-mode-total" name="mode" value="TOTAL" formControlName="mode" />
+              <label for="refund-mode-total">Total del remanente</label>
+            </div>
+            <div class="bp-inline">
+              <p-radiobutton inputId="refund-mode-partial" name="mode" value="PARTIAL" formControlName="mode" />
+              <label for="refund-mode-partial">Parcial</label>
+            </div>
+          </fieldset>
+
+          <div class="bp-form__field">
+            <label class="bp-form__label" for="refund-amount">Importe a devolver (USD)</label>
+            <input
+              pInputText
+              id="refund-amount"
+              formControlName="amount"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="0.00"
+              aria-describedby="refund-amount-hint"
+              [attr.aria-invalid]="amountError() !== null"
+            />
+            <span id="refund-amount-hint" class="bp-form__hint">
+              Máximo el remanente devolvible, dos decimales y punto como separador decimal.
+            </span>
+            @if (amountError(); as message) {
+              <span class="bp-form__error" role="alert">{{ message }}</span>
+            }
+            @if (draft(); as refundDraft) {
+              <span class="bp-form__hint" data-testid="refund-remaining-estimate">
+                Remanente estimado después de la devolución: {{ refundDraft.remainingAfter | money }} (estimación)
+              </span>
+            }
+          </div>
+
+          <div class="bp-form__actions">
+            <p-button type="submit" label="Continuar" icon="pi pi-arrow-right" iconPos="right" />
+          </div>
+        </form>
+      }
+
+      @case ('confirm') {
+        <div class="bp-stack">
+          @if (ownOperationPending()) {
+            <p>Se conserva la solicitud original de la devolución.</p>
+
+            @if (pendingAmount(); as originalAmount) {
+              <dl class="refund__summary">
+                <div>
+                  <dt>Importe original solicitado</dt>
+                  <dd data-testid="refund-confirm-amount">{{ originalAmount | money }}</dd>
+                </div>
+              </dl>
+            }
+          } @else {
+            <p>Confirme la devolución. Se acreditará en la cuenta de origen del pago.</p>
+
+            @if (draft(); as refundDraft) {
+              <dl class="refund__summary">
+                <div>
+                  <dt>Importe</dt>
+                  <dd data-testid="refund-confirm-amount">{{ refundDraft.amount | money }}</dd>
+                </div>
+                <div>
+                  <dt>Remanente estimado posterior</dt>
+                  <dd>{{ refundDraft.remainingAfter | money }} <small>(estimación)</small></dd>
+                </div>
+              </dl>
+            }
+          }
+
+          @if (rejectionMessage(); as message) {
+            <p-message severity="error">
+              <div class="bp-stack">
+                <strong>La devolución fue rechazada</strong>
+                <span>{{ message }}</span>
+                @if (operation.error()?.traceId; as reference) {
+                  <small>Referencia: {{ reference }}</small>
+                }
+              </div>
+            </p-message>
+          }
+
+          @if (uncertainMessage(); as message) {
+            <p-message severity="warn">
+              <div class="bp-stack" role="alert">
+                <strong>Resultado incierto</strong>
+                <span>{{ message }}</span>
+                @if (operation.error()?.traceId; as reference) {
+                  <small>Referencia: {{ reference }}</small>
+                }
+              </div>
+            </p-message>
+          }
+
+          @if (operation.busy()) {
+            <div class="refund__progress" role="status">
+              <p-progress-spinner
+                strokeWidth="6"
+                [style]="{ width: '2rem', height: '2rem' }"
+                ariaLabel="Procesando devolución"
+              />
+              <span>Procesando la devolución.</span>
+            </div>
+          }
+
+          <div class="bp-form__actions">
+            @switch (operation.status()) {
+              @case ('uncertain') {
+                <p-button label="Reintentar con la misma solicitud" icon="pi pi-refresh" (onClick)="retry()" />
+              }
+              @case ('rejected') {
+                <p-button label="Corregir importe" icon="pi pi-pencil" (onClick)="backToForm()" />
+              }
+              @default {
+                <p-button
+                  label="Confirmar devolución"
+                  icon="pi pi-check"
+                  [loading]="operation.busy()"
+                  [disabled]="operation.locked() || draft() === null"
+                  (onClick)="confirmRefund()"
+                />
+                <p-button
+                  label="Editar"
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  [disabled]="operation.locked()"
+                  (onClick)="backToForm()"
+                />
+              }
+            }
+          </div>
+        </div>
+      }
+
+      @case ('result') {
+        @if (receipt(); as refundReceipt) {
+          <bp-transaction-receipt [receipt]="refundReceipt" [showPaymentLink]="false" />
+        }
+        <div class="bp-form__actions refund__close">
+          <p-button label="Cerrar" icon="pi pi-times" severity="secondary" (onClick)="visible.set(false)" />
+        </div>
+      }
+    }
+  }
+</p-dialog>

@@ -1,0 +1,42 @@
+<div class="layout" [class.layout--sidebar-open]="sidebarOpen()">
+  <bp-sidebar class="layout__sidebar" [open]="sidebarOpen()" (navigated)="closeSidebar()" />
+  @if (sidebarOpen()) {
+    <button type="button" class="layout__backdrop" aria-label="Cerrar menú" (click)="closeSidebar()"></button>
+  }
+
+  <div class="layout__body">
+    <bp-header [menuOpen]="sidebarOpen()" (menuToggled)="toggleSidebar()" />
+
+    <main id="main-content" class="layout__content" tabindex="-1">
+      @switch (context.status()) {
+        @case ('error') {
+          @if (context.error(); as error) {
+            <bp-error-state
+              title="No se pudo cargar la lista de clientes"
+              [error]="error"
+              (retry)="context.initialize()"
+            />
+          }
+        }
+        @case ('success') {
+          @if (context.customers().length === 0) {
+            <bp-empty-state
+              title="No hay clientes disponibles"
+              message="La API no devolvió clientes de demostración, por lo que no es posible consultar ni operar."
+              icon="pi pi-users"
+            />
+          } @else {
+            <router-outlet />
+          }
+        }
+        @default {
+          <div class="layout__loading" aria-busy="true" aria-label="Cargando clientes">
+            <p-skeleton height="2.5rem" width="40%" />
+            <p-skeleton height="8rem" />
+            <p-skeleton height="8rem" />
+          </div>
+        }
+      }
+    </main>
+  </div>
+</div>

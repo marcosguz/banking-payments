@@ -1,0 +1,73 @@
+@use 'abstracts' as *;
+
+.receipt {
+  @include card-surface;
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+  }
+
+  &__icon {
+    font-size: 2rem;
+    color: var(--bp-color-success-text);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-size-xl;
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: var(--bp-color-text-muted);
+  }
+
+  &__details {
+    display: grid;
+    gap: $space-2;
+    margin: 0;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) 1fr;
+    gap: $space-3;
+    padding-bottom: $space-2;
+    border-bottom: 1px solid var(--bp-color-border);
+
+    dt {
+      color: var(--bp-color-text-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    @include respond-below(mobile-landscape) {
+      grid-template-columns: 1fr;
+      gap: $space-1;
+    }
+  }
+
+  &__amount {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__reference {
+    font-family: $font-family-mono;
+    font-weight: 400;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+}

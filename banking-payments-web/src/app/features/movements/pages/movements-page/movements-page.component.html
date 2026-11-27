@@ -1,0 +1,123 @@
+<section class="bp-page" aria-labelledby="movements-title">
+  <header class="bp-page__header">
+    <div>
+      <h1 id="movements-title" class="bp-page__title">Movimientos</h1>
+      <p class="bp-page__subtitle">Seleccione una cuenta para consultar su saldo y movimientos</p>
+    </div>
+  </header>
+
+  @if (accountStore.error(); as error) {
+    <bp-error-state title="No se pudieron cargar las cuentas" [error]="error" (retry)="accountStore.refresh()" />
+  }
+
+  @if (!accountStore.loaded()) {
+    @if (accountStore.status() !== 'error') {
+      <p-skeleton height="4rem" aria-label="Cargando cuentas" />
+    }
+  } @else if (accountStore.accounts().length === 0) {
+    <bp-empty-state title="El cliente no tiene cuentas" icon="pi pi-wallet" />
+  } @else {
+    <div class="bp-card">
+      <div class="bp-table-toolbar">
+        <div class="bp-form__field">
+          <span id="movements-account-label" class="bp-form__label"> Cuenta (obligatoria) </span>
+          <p-select
+            inputId="movements-account"
+            ariaLabelledBy="movements-account-label"
+            [options]="accountOptions()"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Seleccione una cuenta"
+            [ngModel]="selectedAccountId()"
+            (ngModelChange)="onAccountChange($event)"
+            appendTo="body"
+          />
+        </div>
+        @if (selectedAccountId() !== null) {
+          <p-button
+            label="Recargar"
+            icon="pi pi-refresh"
+            severity="secondary"
+            [loading]="movements().status === 'loading'"
+            (onClick)="load()"
+          />
+        }
+      </div>
+
+      @if (selectedAccountId() === null) {
+        <bp-empty-state
+          title="Seleccione una cuenta"
+          message="La consulta de movimientos requiere elegir una cuenta del cliente."
+          icon="pi pi-filter"
+        />
+      } @else {
+        @if (account().data; as selected) {
+          <p class="movements__balance" data-testid="movements-balance">
+            Saldo confirmado de la cuenta {{ selected.accountNumber | maskedAccount }}:
+            <strong>{{ selected.balance | money }}</strong>
+          </p>
+        }
+        @if (account().error; as error) {
+          <bp-error-state title="No se pudo actualizar el saldo de la cuenta" [error]="error" (retry)="load()" />
+        }
+        @if (movements().error; as error) {
+          <bp-error-state title="No se pudieron cargar los movimientos" [error]="error" (retry)="load()" />
+        }
+
+        <p-table
+          [value]="rows()"
+          [lazy]="true"
+          [lazyLoadOnInit]="false"
+          (onLazyLoad)="onLazyLoad($event)"
+          [paginator]="true"
+          [first]="first()"
+          [rows]="pageRequest().size"
+          [rowsPerPageOptions]="pageSizeOptions"
+          [totalRecords]="totalRecords()"
+          [loading]="movements().status === 'loading'"
+          [showCurrentPageReport]="true"
+          currentPageReportTemplate="{first} - {last} de {totalRecords} movimientos"
+          dataKey="movementId"
+          [tableStyle]="{ 'min-width': '52rem' }"
+        >
+          <ng-template #header>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Importe</th>
+              <th scope="col">Saldo anterior</th>
+              <th scope="col">Saldo posterior</th>
+              <th scope="col">Referencias</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-movement>
+            <tr data-testid="movement-row">
+              <td>{{ movement.movementDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ typeLabel(movement.type) }}</td>
+              <td
+                class="bp-amount"
+                [class.bp-amount--debit]="direction(movement.type) === 'debit'"
+                [class.bp-amount--credit]="direction(movement.type) === 'credit'"
+              >
+                {{ movement.amount | money: direction(movement.type) }}
+              </td>
+              <td class="bp-amount">{{ movement.previousBalance | money }}</td>
+              <td class="bp-amount">{{ movement.currentBalance | money }}</td>
+              <td>
+                <a [routerLink]="['/payments', movement.paymentId]">Pago {{ movement.paymentId }}</a>
+                @if (movement.refundId) {
+                  <span> · Devolución {{ movement.refundId }}</span>
+                }
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="6">La cuenta no tiene movimientos.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </div>
+  }
+</section>

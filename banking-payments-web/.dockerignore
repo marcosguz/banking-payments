@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+out-tsc/
+.angular/
+
+# Tool caches
+.nx/cache/
+.cache/
+.npm/
+.eslintcache
+**/*.tsbuildinfo
+
+# Test coverage and reports
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+verification-logs/
+
+# Environment and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+
+# IDE and editor settings
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Version control
+.git/
+.gitignore
+
+# Logs and temporary files
+**/*.log
+**/*.tmp
+**/*.temp
+**/*.bak
+**/*.swp
+logs/
+.runtime/
+
+# Internal development documentation
+**/PROJECT_CONTEXT*.md
+**/BUILD_REPORT*.md
+**/REVIEW_REPORT*.md
+
+# Operating system files
+**/.DS_Store
+**/Thumbs.db
+**/Desktop.ini
+
+# Accidental shell redirection artifacts
+=*

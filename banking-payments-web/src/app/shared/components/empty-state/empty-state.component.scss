@@ -1,0 +1,26 @@
+@use 'abstracts' as *;
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-6 $space-4;
+  text-align: center;
+  color: var(--bp-color-text-muted);
+
+  &__icon {
+    font-size: 2rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-size-lg;
+    color: var(--bp-color-text);
+  }
+
+  &__message {
+    margin: 0;
+    max-width: 36rem;
+  }
+}

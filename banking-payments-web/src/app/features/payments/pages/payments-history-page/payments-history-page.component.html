@@ -1,0 +1,92 @@
+<section class="bp-page" aria-labelledby="history-title">
+  <header class="bp-page__header">
+    <div>
+      <h1 id="history-title" class="bp-page__title">Historial de pagos</h1>
+      <p class="bp-page__subtitle">Ordenado por fecha, del más reciente al más antiguo</p>
+    </div>
+    <p-button label="Realizar pago" icon="pi pi-send" routerLink="/payments/new" />
+  </header>
+
+  <div class="bp-card">
+    <div class="bp-table-toolbar">
+      <div class="bp-form__field">
+        <span id="history-account-filter-label" class="bp-form__label">Cuenta</span>
+        <p-select
+          inputId="history-account-filter"
+          ariaLabelledBy="history-account-filter-label"
+          [options]="filterOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="accountFilter()"
+          (ngModelChange)="onFilterChange($event)"
+          appendTo="body"
+        />
+      </div>
+      <p-button
+        label="Recargar"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [loading]="state().status === 'loading'"
+        (onClick)="load()"
+      />
+    </div>
+
+    @if (state().error; as error) {
+      <bp-error-state title="No se pudo cargar el historial" [error]="error" (retry)="load()" />
+    }
+
+    <p-table
+      [value]="rows()"
+      [lazy]="true"
+      [lazyLoadOnInit]="false"
+      (onLazyLoad)="onLazyLoad($event)"
+      [paginator]="true"
+      [first]="first()"
+      [rows]="pageRequest().size"
+      [rowsPerPageOptions]="pageSizeOptions"
+      [totalRecords]="totalRecords()"
+      [loading]="state().status === 'loading'"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} de {totalRecords} pagos"
+      dataKey="paymentId"
+      [tableStyle]="{ 'min-width': '48rem' }"
+    >
+      <ng-template #header>
+        <tr>
+          <th scope="col">Fecha</th>
+          <th scope="col">Comercio</th>
+          <th scope="col">Cuenta</th>
+          <th scope="col">Importe</th>
+          <th scope="col">Devuelto</th>
+          <th scope="col">Estado</th>
+          <th scope="col"><span class="bp-visually-hidden">Acciones</span></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-payment>
+        <tr data-testid="payment-row">
+          <td>{{ payment.paymentDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ payment.merchantName }}</td>
+          <td>{{ accountNumberOf(payment.accountId) | maskedAccount }}</td>
+          <td class="bp-amount">{{ payment.amount | money }}</td>
+          <td class="bp-amount">{{ payment.refundedAmount | money }}</td>
+          <td><bp-payment-status-tag [status]="payment.status" /></td>
+          <td>
+            <p-button
+              icon="pi pi-eye"
+              [text]="true"
+              [rounded]="true"
+              ariaLabel="Ver detalle del pago {{ payment.paymentId }}"
+              pTooltip="Ver detalle"
+              [routerLink]="['/payments', payment.paymentId]"
+            />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="7">No hay pagos registrados para el filtro seleccionado.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</section>

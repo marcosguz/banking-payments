@@ -1,0 +1,43 @@
+@use '../abstracts' as *;
+
+.bp-page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  width: 100%;
+  min-width: 0;
+  max-width: $content-max-width;
+  margin: 0 auto;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-size-xxl;
+  }
+
+  &__subtitle {
+    margin: $space-1 0 0;
+    color: var(--bp-color-text-muted);
+  }
+}
+
+.bp-grid {
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: 1fr;
+
+  @include respond-to(tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond-to(desktop-wide) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

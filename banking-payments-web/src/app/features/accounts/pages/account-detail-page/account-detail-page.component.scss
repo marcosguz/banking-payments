@@ -1,0 +1,32 @@
+@use 'abstracts' as *;
+
+.account-detail {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__list {
+    display: grid;
+    gap: $space-3;
+    margin: 0;
+
+    @include respond-to(tablet) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    dt {
+      color: var(--bp-color-text-muted);
+    }
+
+    dd {
+      margin: $space-1 0 0;
+      font-weight: 600;
+    }
+  }
+
+  &__balance {
+    font-size: $font-size-xl;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}

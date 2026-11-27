@@ -1,0 +1,13 @@
+# Test profile: the datasource is provided by the Testcontainers PostgreSQL container (@ServiceConnection).
+# Only schema migrations run; each test inserts its own independent fixtures.
+spring:
+  datasource:
+    hikari:
+      connection-init-sql: SET lock_timeout = '2s'
+  flyway:
+    locations: classpath:db/migration
+
+logging:
+  level:
+    com.slab.banking.payments: DEBUG
+    org.testcontainers: INFO

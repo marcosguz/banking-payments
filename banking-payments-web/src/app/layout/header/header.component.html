@@ -1,0 +1,112 @@
+<header class="header">
+  <a class="header__skip-link" href="#main-content"> Saltar al contenido </a>
+
+  <p-button
+    class="header__menu-button"
+    icon="pi pi-bars"
+    [text]="true"
+    severity="secondary"
+    ariaLabel="Abrir o cerrar menú"
+    pTooltip="Menú"
+    tooltipPosition="bottom"
+    [attr.aria-expanded]="menuOpen()"
+    (onClick)="menuToggled.emit()"
+  />
+
+  <span class="header__brand">{{ applicationName }}</span>
+
+  <bp-customer-selector class="header__selector" />
+
+  <div class="header__actions">
+    <button
+      type="button"
+      class="header__notification-button"
+      [attr.aria-label]="'Notificaciones: ' + unreadCount() + ' sin leer'"
+      pTooltip="Notificaciones"
+      tooltipPosition="bottom"
+      (click)="notificationPanel.toggle($event)"
+    >
+      <i class="pi pi-bell" aria-hidden="true"></i>
+
+      @if (unreadCount() > 0) {
+        <span class="header__notification-count" aria-hidden="true">
+          {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+        </span>
+      }
+    </button>
+  </div>
+
+  <p-popover #notificationPanel appendTo="body">
+    <section class="notification-panel" aria-labelledby="notification-panel-title">
+      <div class="notification-panel__header">
+        <div>
+          <h2 id="notification-panel-title">Notificaciones</h2>
+
+          <span class="notification-panel__subtitle"> {{ unreadCount() }} sin leer </span>
+        </div>
+
+        <i class="pi pi-bell" aria-hidden="true"></i>
+      </div>
+
+      @if (notifications().length === 0) {
+        <div class="notification-panel__empty">
+          <i class="pi pi-bell" aria-hidden="true"></i>
+
+          <strong>No tienes notificaciones</strong>
+
+          <span> Las novedades de tus operaciones aparecerán aquí. </span>
+        </div>
+      } @else {
+        <ul class="notification-panel__list">
+          @for (item of notifications(); track item.id) {
+            <li>
+              <button
+                type="button"
+                class="notification-panel__item"
+                [class.notification-panel__item--unread]="!item.read"
+                (click)="markAsRead(item.id)"
+              >
+                <span
+                  class="notification-panel__icon"
+                  [class.notification-panel__icon--success]="item.severity === 'success'"
+                  [class.notification-panel__icon--warn]="item.severity === 'warn'"
+                  [class.notification-panel__icon--error]="item.severity === 'error'"
+                >
+                  <i [class]="notificationIcon(item.severity)" aria-hidden="true"></i>
+                </span>
+
+                <span class="notification-panel__content">
+                  <strong>{{ item.summary }}</strong>
+
+                  <span>{{ item.detail }}</span>
+
+                  <time [attr.datetime]="item.createdAt">
+                    {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                  </time>
+
+                  @if (!item.read) {
+                    <span class="notification-panel__unread-label"> Sin leer </span>
+                  }
+                </span>
+
+                @if (!item.read) {
+                  <span class="notification-panel__dot" aria-hidden="true"></span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="notification-panel__footer">
+        <p-button
+          label="Marcar todas como leídas"
+          icon="pi pi-check"
+          [text]="true"
+          [disabled]="unreadCount() === 0"
+          (onClick)="markAllAsRead()"
+        />
+      </div>
+    </section>
+  </p-popover>
+</header>

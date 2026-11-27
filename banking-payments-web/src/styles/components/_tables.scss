@@ -1,0 +1,23 @@
+@use '../abstracts' as *;
+
+.bp-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &--debit {
+    color: var(--bp-color-danger-text);
+  }
+
+  &--credit {
+    color: var(--bp-color-success-text);
+  }
+}
+
+.bp-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-4;
+}

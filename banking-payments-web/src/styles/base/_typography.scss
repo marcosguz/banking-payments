@@ -1,0 +1,56 @@
+@use '../abstracts' as *;
+
+body {
+  font-family: $font-family-base;
+  font-size: $font-size-base;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--bp-color-text);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+h1 {
+  font-weight: 700;
+}
+
+h2,
+h3,
+h4 {
+  font-weight: 600;
+}
+
+a {
+  color: var(--bp-color-primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.bp-financial-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+
+.bp-text-success {
+  color: var(--bp-color-success-text);
+}
+
+.bp-text-danger {
+  color: var(--bp-color-danger-text);
+}
+
+.bp-text-muted {
+  color: var(--bp-color-text-muted);
+}

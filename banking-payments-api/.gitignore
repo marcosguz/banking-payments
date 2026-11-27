@@ -1,0 +1,27 @@
+# Maven build output
+target/
+*.class
+*.jar.original
+
+# Eclipse and Spring Tool Suite
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+.sts4-cache/
+
+# Local verification artifacts
+/openapi-review*.json
+
+# Java runtime diagnostics
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
+
+# Temporary Maven files
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties

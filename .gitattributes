@@ -1,0 +1,24 @@
+# Normalize text files and preserve LF across platforms
+* text=auto eol=lf
+
+# Shell and Node.js scripts
+*.sh text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+
+# Docker and infrastructure
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+.env.example text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.jar binary
+*.pdf binary

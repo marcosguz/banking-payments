@@ -1,0 +1,59 @@
+<article class="receipt" aria-labelledby="receipt-title">
+  <header class="receipt__header">
+    <i class="pi pi-check-circle receipt__icon" aria-hidden="true"></i>
+    <div>
+      <h2 id="receipt-title" class="receipt__title">{{ title() }}</h2>
+      <p class="receipt__subtitle">Operación confirmada por el servidor</p>
+    </div>
+  </header>
+
+  <dl class="receipt__details">
+    <div class="receipt__row">
+      <dt>{{ operationLabel() }}</dt>
+      <dd data-testid="receipt-operation-id">{{ receipt().operationId }}</dd>
+    </div>
+    <div class="receipt__row">
+      <dt>Cliente</dt>
+      <dd>{{ receipt().customerName }}</dd>
+    </div>
+    <div class="receipt__row">
+      <dt>Importe</dt>
+      <dd class="receipt__amount" data-testid="receipt-amount">{{ receipt().amount | money }}</dd>
+    </div>
+    <div class="receipt__row">
+      <dt>Moneda</dt>
+      <dd>{{ receipt().currency }}</dd>
+    </div>
+    <div class="receipt__row">
+      <dt>Cuenta</dt>
+      <dd>{{ receipt().accountNumber | maskedAccount }}</dd>
+    </div>
+    @if (receipt().merchantName; as merchantName) {
+      <div class="receipt__row">
+        <dt>Comercio</dt>
+        <dd>{{ merchantName }}</dd>
+      </div>
+    }
+    @if (receipt().status; as status) {
+      <div class="receipt__row">
+        <dt>Estado</dt>
+        <dd><bp-payment-status-tag [status]="status" /></dd>
+      </div>
+    }
+    <div class="receipt__row">
+      <dt>Fecha</dt>
+      <dd>{{ receipt().operationDate | date: 'dd/MM/yyyy HH:mm:ss' }}</dd>
+    </div>
+    <div class="receipt__row">
+      <dt>Referencia</dt>
+      <dd class="receipt__reference" data-testid="receipt-reference">{{ receipt().reference }}</dd>
+    </div>
+  </dl>
+
+  <footer class="receipt__actions">
+    @if (showPaymentLink()) {
+      <p-button label="Ver detalle del pago" icon="pi pi-file" [routerLink]="['/payments', receipt().paymentId]" />
+    }
+    <p-button label="Ir al Dashboard" icon="pi pi-home" severity="secondary" routerLink="/dashboard" />
+  </footer>
+</article>

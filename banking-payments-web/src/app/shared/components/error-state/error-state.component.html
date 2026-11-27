@@ -1,0 +1,14 @@
+<div class="error-state" role="alert">
+  <p-message severity="error">
+    <div class="error-state__content">
+      <strong>{{ title() }}</strong>
+      <span>{{ message() }}</span>
+      @if (error().traceId; as reference) {
+        <small>Referencia: {{ reference }}</small>
+      }
+    </div>
+  </p-message>
+  @if (retryable()) {
+    <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="retry.emit()" />
+  }
+</div>

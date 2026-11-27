@@ -1,0 +1,187 @@
+<section class="balance-chart" aria-labelledby="balance-chart-title">
+  <header class="balance-chart__header">
+    <div>
+      <h2 id="balance-chart-title">Evolución del saldo</h2>
+
+      <p>Últimos {{ summary().movementCount }} movimientos de la cuenta</p>
+    </div>
+
+    <span class="balance-chart__header-icon">
+      <i class="pi pi-chart-line" aria-hidden="true"></i>
+    </span>
+  </header>
+
+  @if (summary().movementCount === 0) {
+    <div class="balance-chart__empty">
+      <span class="balance-chart__empty-icon">
+        <i class="pi pi-chart-line" aria-hidden="true"></i>
+      </span>
+
+      <h3>Sin movimientos registrados</h3>
+
+      <p>La evolución del saldo aparecerá cuando realices operaciones.</p>
+
+      <span>Saldo actual</span>
+
+      <strong class="bp-financial-value">
+        {{ summary().closingBalance | money }}
+      </strong>
+    </div>
+  }
+
+  @if (summary().movementCount > 0) {
+    <div class="balance-chart__plot">
+      <svg
+        [attr.viewBox]="'0 0 ' + width + ' ' + height"
+        role="group"
+        aria-label="Gráfica interactiva de evolución del saldo"
+      >
+        <defs>
+          <linearGradient id="balance-area-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-opacity="0.18" />
+            <stop offset="100%" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+
+        @for (tick of ticks(); track $index) {
+          <line
+            class="balance-chart__grid-line"
+            [attr.x1]="left"
+            [attr.x2]="width - right"
+            [attr.y1]="tick.y"
+            [attr.y2]="tick.y"
+          />
+
+          <text class="balance-chart__axis-label" [attr.x]="left - 14" [attr.y]="tick.y + 4" text-anchor="end">
+            {{ tick.value | money }}
+          </text>
+        }
+
+        <path class="balance-chart__area" [attr.d]="areaPath()" />
+
+        @if (activePoint(); as point) {
+          <line
+            class="balance-chart__active-line"
+            [attr.x1]="point.x"
+            [attr.x2]="point.x"
+            [attr.y1]="top"
+            [attr.y2]="bottom"
+          />
+        }
+
+        <path class="balance-chart__line" [attr.d]="linePath()" />
+
+        @for (point of chartPoints(); track point.id) {
+          <g
+            class="balance-chart__point"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="accessibleLabel(point)"
+            [attr.aria-pressed]="activePoint()?.id === point.id"
+            (click)="selectPoint(point.id)"
+            (mouseenter)="selectPoint(point.id)"
+            (mouseleave)="hideTooltip()"
+            (focus)="selectPoint(point.id)"
+            (blur)="hideTooltip()"
+            (keydown.escape)="hideTooltip()"
+            (keydown.enter)="selectPoint(point.id)"
+            (keydown.space)="$event.preventDefault(); selectPoint(point.id)"
+          >
+            <circle class="balance-chart__point-hit-area" [attr.cx]="point.x" [attr.cy]="point.y" r="12" />
+
+            <circle
+              class="balance-chart__point-marker"
+              [class.balance-chart__point-marker--active]="activePoint()?.id === point.id"
+              [attr.cx]="point.x"
+              [attr.cy]="point.y"
+              [attr.r]="activePoint()?.id === point.id ? 6 : 4"
+            />
+          </g>
+        }
+
+        <text class="balance-chart__axis-label" [attr.x]="left" [attr.y]="height - 12">Saldo inicial</text>
+
+        <text class="balance-chart__axis-label" [attr.x]="width - right" [attr.y]="height - 12" text-anchor="end">
+          Saldo final del período
+        </text>
+
+        @if (tooltip(); as item) {
+          <g
+            class="balance-chart__tooltip"
+            [attr.transform]="'translate(' + item.x + ',' + item.y + ')'"
+            aria-hidden="true"
+          >
+            <path class="balance-chart__tooltip-background" [attr.d]="item.arrowPath" />
+
+            <rect
+              class="balance-chart__tooltip-background"
+              [attr.width]="item.width"
+              [attr.height]="tooltipHeight"
+              rx="4"
+            />
+
+            <text class="balance-chart__tooltip-label" x="9" y="13">
+              {{ pointLabel(item.point) }}
+
+              @if (item.point.date; as date) {
+                · {{ date | date: 'dd/MM HH:mm' }}
+              }
+            </text>
+
+            <line class="balance-chart__tooltip-divider" x1="9" [attr.x2]="item.width - 9" y1="20" y2="20" />
+
+            <circle class="balance-chart__tooltip-indicator" cx="12" cy="30" r="3" />
+
+            <text class="balance-chart__tooltip-value" x="20" y="34">Saldo: {{ item.point.balance | money }}</text>
+          </g>
+        }
+      </svg>
+    </div>
+
+    @if (activePoint(); as point) {
+      <div class="balance-chart__selection">
+        <div>
+          <strong>{{ pointLabel(point) }}</strong>
+
+          @if (point.date; as date) {
+            <span>{{ date | date: 'dd/MM/yyyy HH:mm' }}</span>
+          }
+        </div>
+
+        <strong class="bp-financial-value">
+          {{ point.balance | money }}
+        </strong>
+      </div>
+    }
+  }
+
+  <div class="balance-chart__summary">
+    <div class="balance-chart__metric">
+      <span>Total debitado</span>
+
+      <strong class="bp-financial-value bp-text-danger">
+        {{ summary().totalDebited | money }}
+      </strong>
+    </div>
+
+    <div class="balance-chart__metric">
+      <span>Total devuelto</span>
+
+      <strong class="bp-financial-value bp-text-success">
+        {{ summary().totalRefunded | money }}
+      </strong>
+    </div>
+
+    <div class="balance-chart__metric">
+      <span>Impacto neto</span>
+
+      <strong
+        class="bp-financial-value"
+        [class.bp-text-success]="summary().netImpact.gt(0)"
+        [class.bp-text-danger]="summary().netImpact.lt(0)"
+      >
+        {{ summary().netImpact | money }}
+      </strong>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+# Local profile: the application runs on the host and PostgreSQL runs in Docker
+# (docker compose up -d postgres). Defaults match .env.example and are fictitious.
+spring:
+  datasource:
+    username: ${DB_USERNAME:banking_app}
+    password: ${DB_PASSWORD:change_me}
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+
+logging:
+  level:
+    com.slab.banking.payments: ${LOG_LEVEL:DEBUG}

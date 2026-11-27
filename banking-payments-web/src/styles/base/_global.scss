@@ -1,0 +1,52 @@
+@use '../abstracts' as *;
+
+:root {
+  --bp-color-navy: #{$color-navy};
+  --bp-color-navy-hover: #{$color-navy-hover};
+
+  --bp-color-primary: #{$color-primary};
+  --bp-color-primary-soft: #{$color-primary-soft};
+  --bp-color-primary-hover: #{$color-primary-hover};
+
+  --bp-color-background: #{$color-background};
+  --bp-color-surface: #{$color-surface};
+  --bp-color-surface-hover: #{$color-surface-hover};
+  --bp-color-border: #{$color-border};
+
+  --bp-color-success: #{$color-success};
+  --bp-color-success-soft: #{$color-success-soft};
+  --bp-color-success-text: #{$color-success-text};
+
+  --bp-color-danger: #{$color-danger};
+  --bp-color-danger-soft: #{$color-danger-soft};
+  --bp-color-danger-text: #{$color-danger-text};
+
+  --bp-color-warning: #{$color-warning};
+  --bp-color-warning-soft: #{$color-warning-soft};
+  --bp-color-warning-text: #{$color-warning-text};
+
+  --bp-color-text: #{$color-text};
+  --bp-color-text-muted: #{$color-text-muted};
+  --bp-color-text-secondary: #{$color-text-secondary};
+  --bp-color-text-inverse: #{$color-text-inverse};
+
+  --bp-font-family: #{$font-family-base};
+  --bp-font-family-mono: #{$font-family-mono};
+
+  --bp-shadow-card: #{$shadow-card};
+  --bp-shadow-overlay: #{$shadow-overlay};
+}
+
+body {
+  background: var(--bp-color-background);
+  color: var(--bp-color-text);
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+::selection {
+  background: var(--bp-color-primary-soft);
+  color: var(--bp-color-primary);
+}

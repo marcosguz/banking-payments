@@ -1,0 +1,4 @@
+# Docker profile: every connection value comes from the environment provided by docker compose.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed

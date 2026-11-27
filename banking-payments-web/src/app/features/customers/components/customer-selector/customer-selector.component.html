@@ -1,0 +1,20 @@
+<div
+  class="customer-selector"
+  [pTooltip]="context.selectionLocked() ? 'No puede cambiar de cliente mientras haya una operación pendiente' : ''"
+  tooltipPosition="bottom"
+>
+  <span id="customer-selector-label" class="customer-selector__label"> Cliente </span>
+  <p-select
+    inputId="customer-selector"
+    ariaLabelledBy="customer-selector-label"
+    class="customer-selector__select"
+    [options]="options()"
+    optionLabel="label"
+    optionValue="value"
+    placeholder="Seleccione un cliente"
+    [ngModel]="context.selectedCustomerId()"
+    (ngModelChange)="onSelect($event)"
+    [disabled]="context.selectionLocked() || options().length === 0"
+    appendTo="body"
+  />
+</div>

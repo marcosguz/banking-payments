@@ -1,0 +1,58 @@
+<section class="bp-page" aria-labelledby="account-detail-title">
+  <header class="bp-page__header">
+    <h1 id="account-detail-title" class="bp-page__title">Detalle de cuenta</h1>
+    <p-button label="Volver a mis cuentas" icon="pi pi-arrow-left" severity="secondary" routerLink="/accounts" />
+  </header>
+
+  @if (notFound()) {
+    <bp-empty-state title="Cuenta no disponible" [message]="notFoundMessage()" icon="pi pi-exclamation-circle">
+      <p-button label="Ir al Dashboard" icon="pi pi-home" routerLink="/dashboard" />
+    </bp-empty-state>
+  } @else {
+    @switch (state().status) {
+      @case ('success') {
+        @if (state().data; as account) {
+          <article class="bp-card account-detail">
+            <dl class="account-detail__list">
+              <div>
+                <dt>Número de cuenta</dt>
+                <dd>{{ account.accountNumber | maskedAccount }}</dd>
+              </div>
+              <div>
+                <dt>Saldo confirmado</dt>
+                <dd class="account-detail__balance" data-testid="account-balance">{{ account.balance | money }}</dd>
+              </div>
+              <div>
+                <dt>Moneda</dt>
+                <dd>{{ account.currency }}</dd>
+              </div>
+            </dl>
+            <div class="bp-inline">
+              <p-button
+                label="Realizar pago"
+                icon="pi pi-send"
+                routerLink="/payments/new"
+                [queryParams]="{ accountId: account.accountId }"
+              />
+              <p-button
+                label="Ver movimientos"
+                icon="pi pi-arrow-right-arrow-left"
+                severity="secondary"
+                routerLink="/movements"
+                [queryParams]="{ accountId: account.accountId }"
+              />
+            </div>
+          </article>
+        }
+      }
+      @case ('error') {
+        @if (state().error; as error) {
+          <bp-error-state title="No se pudo cargar la cuenta" [error]="error" (retry)="retry()" />
+        }
+      }
+      @default {
+        <p-skeleton height="10rem" aria-label="Cargando cuenta" />
+      }
+    }
+  }
+</section>

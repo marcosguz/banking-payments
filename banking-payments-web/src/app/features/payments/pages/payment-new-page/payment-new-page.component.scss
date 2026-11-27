@@ -1,0 +1,65 @@
+@use 'abstracts' as *;
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    padding: $space-2 $space-3;
+    border-radius: $radius-md;
+    background: var(--bp-color-surface);
+    border: 1px solid var(--bp-color-border);
+    color: var(--bp-color-text-muted);
+
+    &--active {
+      border-color: var(--bp-color-primary);
+      color: var(--bp-color-text);
+      font-weight: 700;
+    }
+  }
+}
+
+.confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__list {
+    display: grid;
+    gap: $space-3;
+    margin: 0;
+
+    @include respond-to(tablet) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    dt {
+      color: var(--bp-color-text-muted);
+    }
+
+    dd {
+      margin: $space-1 0 0;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__amount {
+    font-size: $font-size-xl;
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+  }
+}
+
+.result__balance {
+  margin: 0;
+  font-weight: 600;
+}

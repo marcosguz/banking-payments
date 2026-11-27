@@ -1,0 +1,53 @@
+@use 'abstracts' as *;
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+
+  &__sidebar {
+    flex: 0 0 auto;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__content {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: $space-4;
+
+    @include respond-to(tablet) {
+      padding: $space-5;
+    }
+
+    @include respond-to(desktop-wide) {
+      padding: $space-6;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__loading {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+  }
+
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    border: 0;
+    background: rgb(15 23 42 / 45%);
+
+    @include respond-to(desktop) {
+      display: none;
+    }
+  }
+}

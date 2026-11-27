@@ -1,0 +1,11 @@
+@use '../abstracts' as *;
+
+.bp-visually-hidden {
+  @include visually-hidden;
+}
+
+.bp-hide-mobile {
+  @include respond-below(tablet) {
+    display: none;
+  }
+}

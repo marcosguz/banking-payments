@@ -1,0 +1,14 @@
+@use 'abstracts' as *;
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-3;
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+  }
+}

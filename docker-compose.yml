@@ -1,0 +1,71 @@
+name: banking-payments
+
+# Full stack: Angular + Nginx (4200) -> Spring Boot (8080) -> PostgreSQL (5432).
+# Ports are published on 127.0.0.1 only. Container names derive from the project name so that an isolated
+# project (for example the E2E environment) can run side by side with the demo environment.
+services:
+  postgres:
+    image: postgres:17.12
+    container_name: ${COMPOSE_PROJECT_NAME:-banking-payments}-db
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  banking-payments-api:
+    build:
+      context: ./banking-payments-api
+    container_name: ${COMPOSE_PROJECT_NAME:-banking-payments}-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+  banking-payments-web:
+    build:
+      context: ./banking-payments-web
+    container_name: ${COMPOSE_PROJECT_NAME:-banking-payments}-web
+    depends_on:
+      banking-payments-api:
+        condition: service_healthy
+    environment:
+      API_UPSTREAM: http://banking-payments-api:${SERVER_PORT:-8080}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-4200}:80"
+    networks:
+      - banking-network
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+
+networks:
+  banking-network:
+    driver: bridge

@@ -1,0 +1,8 @@
+<section class="empty-state" role="status">
+  <i [class]="icon()" class="empty-state__icon" aria-hidden="true"></i>
+  <h2 class="empty-state__title">{{ title() }}</h2>
+  @if (message()) {
+    <p class="empty-state__message">{{ message() }}</p>
+  }
+  <ng-content />
+</section>

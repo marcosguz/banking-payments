@@ -1,0 +1,115 @@
+<section class="bp-page" aria-labelledby="payment-detail-title">
+  <header class="bp-page__header">
+    <h1 id="payment-detail-title" class="bp-page__title">Detalle del pago</h1>
+    <p-button label="Volver al historial" icon="pi pi-arrow-left" severity="secondary" routerLink="/payments" />
+  </header>
+
+  @if (notFound()) {
+    <bp-empty-state title="Pago no disponible" [message]="notFoundMessage()" icon="pi pi-exclamation-circle">
+      <p-button label="Ir al Dashboard" icon="pi pi-home" routerLink="/dashboard" />
+    </bp-empty-state>
+  } @else if (state().data; as payment) {
+    @if (state().error; as error) {
+      <bp-error-state title="No se pudo actualizar el detalle" [error]="error" (retry)="reload()" />
+    }
+
+    <article class="bp-card payment-detail" aria-labelledby="payment-summary-title">
+      <header class="payment-detail__header">
+        <h2 id="payment-summary-title" class="bp-card__title">Pago {{ payment.paymentId }}</h2>
+        <bp-payment-status-tag [status]="payment.status" />
+      </header>
+      <dl class="payment-detail__list">
+        <div>
+          <dt>Comercio</dt>
+          <dd>{{ payment.merchantName }}</dd>
+        </div>
+        <div>
+          <dt>Cuenta</dt>
+          <dd>{{ accountNumber() | maskedAccount }}</dd>
+        </div>
+        <div>
+          <dt>Fecha</dt>
+          <dd>{{ payment.paymentDate | date: 'dd/MM/yyyy HH:mm:ss' }}</dd>
+        </div>
+        <div>
+          <dt>Importe original</dt>
+          <dd class="bp-amount" data-testid="detail-amount">{{ payment.amount | money }}</dd>
+        </div>
+        <div>
+          <dt>Importe devuelto</dt>
+          <dd class="bp-amount" data-testid="detail-refunded">{{ payment.refundedAmount | money }}</dd>
+        </div>
+        <div>
+          <dt>Importe devolvible</dt>
+          <dd class="bp-amount" data-testid="detail-refundable">{{ payment.refundableAmount | money }}</dd>
+        </div>
+      </dl>
+
+      <div class="bp-inline">
+        @if (hasOwnPendingRefund()) {
+          <p-button
+            label="Recuperar devolución pendiente"
+            icon="pi pi-refresh"
+            severity="warn"
+            (onClick)="openRefundDialog()"
+          />
+        } @else if (otherOperationPending()) {
+          <p-message severity="warn">
+            Existe otra operación financiera pendiente. Resuélvala antes de registrar una nueva devolución.
+          </p-message>
+        } @else if (canRefund()) {
+          <p-button label="Registrar devolución" icon="pi pi-replay" (onClick)="openRefundDialog()" />
+        } @else {
+          <p class="payment-detail__note" role="status">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            El pago fue devuelto completamente; no admite más devoluciones.
+          </p>
+        }
+        <p-button
+          label="Recargar"
+          icon="pi pi-refresh"
+          severity="secondary"
+          [loading]="state().status === 'loading'"
+          (onClick)="reload()"
+        />
+      </div>
+    </article>
+
+    <section class="bp-card" aria-labelledby="refunds-title">
+      <h2 id="refunds-title" class="bp-card__title">Devoluciones</h2>
+      <p-table [value]="refunds()" dataKey="refundId" [tableStyle]="{ 'min-width': '28rem' }">
+        <ng-template #header>
+          <tr>
+            <th scope="col">Devolución</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Importe</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-refund>
+          <tr data-testid="refund-row">
+            <td>{{ refund.refundId }}</td>
+            <td>{{ refund.refundDate | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td class="bp-amount bp-amount--credit">{{ refund.amount | money }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="3">El pago no tiene devoluciones.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </section>
+
+    <bp-refund-dialog
+      [payment]="payment"
+      [accountNumber]="accountNumber()"
+      [(visible)]="refundDialogOpen"
+      (refundConfirmed)="reload()"
+      (staleDetected)="reload()"
+    />
+  } @else if (state().error; as error) {
+    <bp-error-state title="No se pudo cargar el pago" [error]="error" (retry)="reload()" />
+  } @else {
+    <p-skeleton height="14rem" aria-label="Cargando pago" />
+  }
+</section>
