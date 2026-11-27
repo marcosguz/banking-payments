@@ -22,3 +22,6 @@ Dockerfile text eol=lf
 *.woff2 binary
 *.jar binary
 *.pdf binary
+
+# Windows batch scripts
+*.bat text eol=crlf

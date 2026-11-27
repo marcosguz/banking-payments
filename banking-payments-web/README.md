@@ -115,10 +115,10 @@ SERVER_PORT=18080 npm start -- --host 127.0.0.1 --port 14200
 
 En este ejemplo:
 
-| Servicio | Dirección |
-|---|---|
+| Servicio | Dirección              |
+| -------- | ---------------------- |
 | Frontend | http://127.0.0.1:14200 |
-| Backend | http://127.0.0.1:18080 |
+| Backend  | http://127.0.0.1:18080 |
 
 El backend debe estar configurado con el puerto
 correspondiente y permitir el origen del frontend.
@@ -216,11 +216,11 @@ El script realiza las siguientes operaciones:
 
 Los siguientes puertos deben estar disponibles:
 
-| Servicio | Puerto |
-|---|---:|
-| PostgreSQL | 25432 |
-| Backend | 28080 |
-| Frontend | 24200 |
+| Servicio   | Puerto |
+| ---------- | -----: |
+| PostgreSQL |  25432 |
+| Backend    |  28080 |
+| Frontend   |  24200 |
 
 La verificación no modifica el volumen de PostgreSQL
 del entorno principal.
@@ -253,40 +253,40 @@ una base de datos de demostración desechable.
 
 ### Resultados de validación
 
-| Indicador | Resultado |
-|---|---:|
-| Archivos de pruebas unitarias | 31 |
-| Pruebas unitarias y de componentes | 162 |
-| Pruebas End-to-End | 26 |
-| Total de pruebas aprobadas | 188 |
-| Pruebas fallidas | 0 |
-| Prettier | Aprobado |
-| ESLint | Aprobado |
-| Compilación de producción | Aprobada |
-| Construcción Docker sin caché | Aprobada |
+| Indicador                          | Resultado |
+| ---------------------------------- | --------: |
+| Archivos de pruebas unitarias      |        31 |
+| Pruebas unitarias y de componentes |       162 |
+| Pruebas End-to-End                 |        26 |
+| Total de pruebas aprobadas         |       188 |
+| Pruebas fallidas                   |         0 |
+| Prettier                           |  Aprobado |
+| ESLint                             |  Aprobado |
+| Compilación de producción          |  Aprobada |
+| Construcción Docker sin caché      |  Aprobada |
 
 ### Cobertura Vitest
 
-| Indicador | Cobertura |
-|---|---:|
-| Sentencias | 87.70% |
-| Ramas | 84.28% |
-| Funciones | 81.43% |
-| Líneas | 89.82% |
+| Indicador  | Cobertura |
+| ---------- | --------: |
+| Sentencias |    87.70% |
+| Ramas      |    84.28% |
+| Funciones  |    81.43% |
+| Líneas     |    89.82% |
 
 No se establece un umbral obligatorio de cobertura.
 
 ### Escenarios End-to-End
 
-| Categoría | Pruebas aprobadas |
-|---|---:|
-| Cuentas y comercios | 3 |
-| Contexto del cliente | 2 |
-| Navegación, proxy y responsive | 11 |
-| Pagos | 6 |
-| Devoluciones | 1 |
-| Resiliencia y recuperación | 3 |
-| Total | 26 |
+| Categoría                      | Pruebas aprobadas |
+| ------------------------------ | ----------------: |
+| Cuentas y comercios            |                 3 |
+| Contexto del cliente           |                 2 |
+| Navegación, proxy y responsive |                11 |
+| Pagos                          |                 6 |
+| Devoluciones                   |                 1 |
+| Resiliencia y recuperación     |                 3 |
+| Total                          |                26 |
 
 Las pruebas verifican, entre otros escenarios,
 la prevención de pagos duplicados, la reutilización
@@ -298,12 +298,12 @@ de comprobantes de operaciones confirmadas.
 
 Los resultados se generan localmente en:
 
-| Directorio | Contenido |
-|---|---|
-| coverage/ | Cobertura Vitest |
-| playwright-report/ | Reporte HTML de Playwright |
-| test-results/ | Resultados y evidencias E2E |
-| ../verification-logs/frontend/ | Logs de verificación |
+| Directorio                     | Contenido                   |
+| ------------------------------ | --------------------------- |
+| coverage/                      | Cobertura Vitest            |
+| playwright-report/             | Reporte HTML de Playwright  |
+| test-results/                  | Resultados y evidencias E2E |
+| ../verification-logs/frontend/ | Logs de verificación        |
 
 Para consultar el reporte HTML de Playwright:
 
