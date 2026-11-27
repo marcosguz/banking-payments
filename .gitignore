@@ -27,7 +27,7 @@ Desktop.ini
 *.temp
 *.bak
 *.swp
-logs/
+/logs/
 .runtime/
 
 # Internal development documentation

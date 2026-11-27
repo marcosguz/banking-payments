@@ -35,6 +35,8 @@ target/
 **/*.bak
 **/*.swp
 logs/
+!src/main/java/com/slab/banking/payments/logs/
+!src/main/java/com/slab/banking/payments/logs/**
 .runtime/
 
 # Internal development documentation
