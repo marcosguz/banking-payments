@@ -39,7 +39,8 @@ disponibles en el equipo.
 | Maven 3.9.x | No | Sí | Sí |
 | Node.js 24 (desde 24.15.0) | No | Sí | Sí |
 | npm | No | Sí | Sí |
-| Bash y curl | No | Sí | Sí |
+| Bash | Sí | Sí | Sí |
+| curl | No | Sí | Sí |
 | PostgreSQL 17 instalado localmente | No | Sí | No |
 
 Se requiere acceso a los repositorios de dependencias e imágenes
@@ -51,19 +52,65 @@ En Windows, los comandos Bash pueden ejecutarse mediante Git Bash.
 > Docker Compose, ya que no requiere instalar los entornos
 > de desarrollo de Java y Angular.
 
+
 ## 2. Configuración inicial
 
-Desde la raíz del repositorio, crear el archivo de entorno
-si todavía no existe:
+### 2.1. Clonar el repositorio
+
+Desde una terminal, ejecutar:
+
+```bash
+git clone https://github.com/marcosguz/banking-payments.git
+cd banking-payments
+```
+
+Todos los comandos posteriores deben ejecutarse desde la
+raíz del repositorio, salvo que se indique lo contrario.
+
+
+### 2.2. Configurar las variables de entorno
+
+Desde la raíz del repositorio, ejecutar:
 
 ```bash
 test -f .env || cp .env.example .env
 ```
 
-En Windows también se puede copiar y renombrar
-`.env.example` como `.env` desde el explorador de archivos.
+Este comando crea el archivo `.env` a partir de `.env.example`
+si todavía no existe.
 
-### Variables de entorno
+Verificar su contenido:
+
+```bash
+cat .env
+```
+
+El contenido predeterminado de una instalación nueva es:
+
+```dotenv
+# Copy to .env and adjust. Fictitious development values only; never commit real credentials.
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=banking_payments
+DB_USERNAME=banking_app
+DB_PASSWORD=change_me
+SERVER_PORT=8080
+CORS_ALLOWED_ORIGINS=http://localhost:4200
+LOG_LEVEL=INFO
+WEB_PORT=4200
+```
+
+Si los puertos predeterminados están disponibles y no existe
+otra instancia Docker del proyecto, no es necesario modificar
+el archivo `.env`.
+
+Continuar directamente con la modalidad de ejecución seleccionada.
+
+Si los puertos están ocupados o se necesita ejecutar una instancia
+Docker independiente, seguir las instrucciones de la sección 2.4.
+
+
+### 2.3. Variables de entorno
 
 | Variable | Valor predeterminado | Descripción |
 |---|---|---|
@@ -76,13 +123,80 @@ En Windows también se puede copiar y renombrar
 | WEB_PORT | 4200 | Puerto frontend |
 | CORS_ALLOWED_ORIGINS | http://localhost:4200 | Orígenes permitidos |
 | LOG_LEVEL | INFO | Nivel de logging |
+| COMPOSE_PROJECT_NAME | banking-payments | Identificador del entorno Docker |
 
 Los valores proporcionados son exclusivamente de demostración.
 
 El archivo `.env` está excluido del control de versiones.
 
-Si algún puerto está ocupado, modificar su valor en `.env`
-y ajustar el origen permitido del frontend cuando corresponda.
+
+### 2.4. Configuración alternativa de puertos (opcional)
+
+Esta configuración únicamente es necesaria cuando los puertos
+predeterminados están ocupados o se desea ejecutar una instancia
+Docker independiente.
+
+1. Abrir el archivo `.env` ubicado en la raíz del repositorio
+   utilizando un editor de texto.
+
+   En Windows, desde Git Bash:
+
+   ```bash
+   notepad.exe .env
+   ```
+
+2. Reemplazar **todo el contenido del archivo `.env`**
+   por la siguiente configuración de demostración:
+
+   ```dotenv
+   # Fictitious development values only.
+   DB_HOST=localhost
+   DB_PORT=35432
+   DB_NAME=banking_payments
+   DB_USERNAME=banking_app
+   DB_PASSWORD=change_me
+   SERVER_PORT=38080
+   CORS_ALLOWED_ORIGINS=http://localhost:34200
+   LOG_LEVEL=INFO
+   WEB_PORT=34200
+   COMPOSE_PROJECT_NAME=banking-payments-validation
+   ```
+
+3. Guardar y cerrar el archivo.
+
+4. Verificar la configuración:
+
+   ```bash
+   cat .env
+   ```
+
+No eliminar ninguna variable del ejemplo ni dejar sus valores
+vacíos. Si se utilizan otros puertos, ajustar también
+`CORS_ALLOWED_ORIGINS` según corresponda.
+
+El valor de `COMPOSE_PROJECT_NAME` debe ser único para cada
+instancia Docker que se desee mantener aislada.
+
+Los puertos alternativos también deben estar disponibles
+antes de iniciar la aplicación.
+
+Con esta configuración, las direcciones de acceso son:
+
+| Servicio | Dirección |
+|---|---|
+| Aplicación web | http://localhost:34200 |
+| REST API | http://localhost:38080/api/v1 |
+| Swagger UI | http://localhost:38080/swagger-ui/index.html |
+| OpenAPI | http://localhost:38080/v3/api-docs |
+| Actuator Health | http://localhost:38080/actuator/health |
+| PostgreSQL | localhost:35432 |
+
+Continuar con la sección 3 para ejecutar la aplicación mediante Docker.
+
+Las siguientes secciones utilizan los puertos predeterminados.
+Si se utiliza una configuración alternativa, acceder a los
+servicios mediante los puertos definidos en `.env`.
+
 
 ## 3. Ejecución mediante Docker
 
@@ -144,9 +258,17 @@ docker compose ps
 
 Los tres contenedores deben alcanzar el estado `healthy`.
 
-Abrir la aplicación:
 
-**http://localhost:4200**
+Abrir la aplicación en el navegador:
+
+| Configuración | Dirección |
+|---|---|
+| Predeterminada (sección 2.2) | http://localhost:4200 |
+| Alternativa (sección 2.4) | http://localhost:34200 |
+
+Si se ha configurado otro puerto, utilizar el valor de
+`WEB_PORT` definido en el archivo `.env`.
+
 
 ### Detener la aplicación
 
